@@ -152,14 +152,6 @@ def line(x1, y1, x2, y2, stroke, w=1, extra="") -> str:
             f'stroke="{stroke}" stroke-width="{w:g}" {extra}/>')
 
 
-def edge_connector(x, y, w, h, pitch=11, tooth=6, color=GOLD, opacity=0.55) -> str:
-    out, cx = [], 0
-    while cx + tooth <= w:
-        out.append(rect(x + cx, y, tooth, h, color, 'opacity="%s"' % opacity))
-        cx += pitch
-    return "".join(out)
-
-
 def led(x, y, size, color, on=True, cls="", delay=0.0) -> str:
     """A lamp. cls/delay drive the CSS animation declared inside the SVG --
     animations in a stylesheet work when GitHub renders the file through <img>."""
@@ -293,9 +285,7 @@ def banner(mono: dict[str, Face]) -> str:
     # ---- bottom edge connector
     o.append(rect(0, 262, W, 38, BG_DEEP))
     o.append(line(0, 262, W, 262, "#241E1E"))
-    o.append(edge_connector(0, 274, W, 11, pitch=12, tooth=7))
-    o.append(T(f_reg, "SERIAL  RS-2026  ·  ALL CARDS IN BACKPLANE", 8, 32, 296, "#3A3330", ls=2.2))
-    o.append(edge_connector(0, 296, W, 3, pitch=12, tooth=7, opacity=0.18))
+    o.append(T(f_reg, "SERIAL  RS-2026  \u00b7  ALL CARDS IN BACKPLANE", 8, 32, 287, "#3A3330", ls=2.2))
     o.append("</svg>")
     return "".join(o)
 
@@ -408,7 +398,6 @@ def rail(mono: dict[str, Face], repos: list[dict]) -> str:
     by = HDR + ROW * len(repos)
     o.append(rect(0, by, W, 22, BG_DEEP))
     o.append(line(0, by, W, by, "#241E1E"))
-    o.append(edge_connector(0, by + 6, W, 9, pitch=12, tooth=7, opacity=0.42))
     o.append(T(f_reg, "BACKPLANE  22-BIT  \u00b7  ALL MODULES PRESENT", 8, 32, by + 15,
                "#3A3330", ls=2.0))
     o.append(T(f_reg, "%02d CARDS" % len(repos), 8, W - 32, by + 15, GOLD_DIM,
