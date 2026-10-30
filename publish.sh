@@ -22,6 +22,7 @@ MSG=${1:-update cards}
 
 echo "== build + verify on $SRC"
 "$PY" build.py
+"$PY" extra_cards.py
 "$PY" verify.py
 
 # Cache busting: github serves the card through a CDN keyed by URL, so a changed
@@ -33,7 +34,7 @@ STAMPED=$(mktemp .git/stamped.XXXXXX)
 import hashlib, pathlib, sys
 root = pathlib.Path(".")
 txt = (root / "README.md").read_text()
-for name in ("banner", "unibus"):
+for name in ("banner", "unibus", "rack", "boot"):
     h = hashlib.sha256((root / "assets" / f"{name}.svg").read_bytes()).hexdigest()[:12]
     txt = txt.replace(f"@hash:{name}@", h)
 if "@hash:" in txt:
