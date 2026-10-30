@@ -39,22 +39,29 @@ def main() -> int:
     mono = {k: build.Face(v) for k, v in build.FONTS.items()}
 
     # ---- 1. text fits its column (measured with the real advance widths) ----
-    name_w = mono["mono-bd"].width("ROOT-SECURTY", 40, ls=4.0)
+    ident = build.IDENTITY
+    name_w = mono["mono-bd"].width(ident["name"], 46, ls=4.2)
     check(126 + name_w < 636 - 20, f"banner name overruns panel: ends at {126 + name_w:.0f}")
-    notes.append(f"banner name width {name_w:.0f}px  (budget {636 - 20 - 126}px)")
+    notes.append(f"banner name {name_w:.0f}px (budget {636 - 20 - 126})")
 
-    ttl = mono["mono-sb"].width("LOCK-SCREEN ENGINEER", 11, ls=3.4)
-    check(128 + ttl < 600, f"tagline overruns: {128 + ttl:.0f}")
-    notes.append(f"tagline width {ttl:.0f}px")
+    ttl = mono["mono-sb"].width(ident["role"], 12.5, ls=3.0)
+    check(128 + ttl < 600, f"role overruns: {128 + ttl:.0f}")
+    notes.append(f"role {ttl:.0f}px")
 
-    sub = mono["sans"].width("Shells, plugins and lock skins for the Ryoku desktop.", 13.5)
-    check(128 + sub < 620, f"subtitle overruns panel: {128 + sub:.0f}")
-    notes.append(f"subtitle width {sub:.0f}px")
+    std = mono["mono"].width(ident["stack"], 11.5, ls=2.2)
+    check(128 + std < 610, f"stack overruns: {128 + std:.0f}")
 
-    for label, size, ls in [("ADDRESS", 8.5, 1.8), ("DATA", 8.5, 1.8),
-                            ("LED", 8.5, 1.8), ("SR", 8.5, 1.8)]:
+    sub = mono["sans"].width(ident["blurb"], 15.5)
+    check(128 + sub < 620, f"blurb overruns panel: {128 + sub:.0f}")
+    notes.append(f"blurb {sub:.0f}px (budget {620 - 128})")
+
+    chips_end = 126 + len(ident["chips"]) * 112 - 8
+    check(chips_end < 616, f"chip row overruns the panel: ends {chips_end}")
+
+    for label, size, ls in [("ADDRESS", 9.5, 1.8), ("DATA", 9.5, 1.8),
+                            ("LED", 9.5, 1.8), ("SR", 9.5, 1.8)]:
         w = mono["mono"].width(label, size, ls=ls)
-        check(652 + w < 817, f"panel label {label} collides with the readout column")
+        check(650 + w < 805, f"panel label {label} collides with the readout column")
 
     # every readable line in the rail must fit its 452px column after fitting
     import json
@@ -66,8 +73,8 @@ def main() -> int:
             check(w <= 470.5, f"rail desc line overflows for {r['name']}: {w:.1f}px")
         notes.append(f"rail {r['slot']} desc {len(lines)} line(s), widest "
                      f"{max(mono['sans'].width(l, 11.5) for l in lines):.0f}/470px  {lines[-1][-22:]!r}")
-        nw = mono["mono-sb"].width(r["display"], 13.5, ls=1.5)
-        check(96 + nw < 366 - 12, f"rail name collides with description: {r['display']}")
+        nw = mono["mono-sb"].width(r["display"], 15.5, ls=1.5)
+        check(100 + nw < 380 - 12, f"rail name collides with description: {r['display']}")
 
     # ---- 2. no missing glyphs, no forbidden color strings ----
     for k, f in mono.items():
@@ -122,20 +129,20 @@ def main() -> int:
                            for xx in range(int(x0 * 2), int(x1 * 2)) if pred(px[xx, yy][:3]))
             red = lambda p: p[0] > 150 and p[1] < 80
             for label, box, pred, least in [
-                ("address digits", (810, 965, 68, 105), red, 300),
-                ("data digits", (810, 965, 102, 140), red, 250),
-                ("led register", (810, 965, 140, 160), red, 400),
-                ("switch register", (810, 965, 170, 200),
+                ("address digits", (800, 955, 66, 92), red, 300),
+                ("data digits", (800, 955, 103, 128), red, 250),
+                ("led register", (806, 955, 143, 158), red, 400),
+                ("switch register", (810, 955, 170, 196),
                  lambda p: p[0] > 140 and 110 < p[1] < 190 and p[2] < 90, 500),
-                ("RUN lamp", (640, 760, 215, 235), lambda p: p[1] > 120 and p[0] < 120, 60),
-                ("name glyphs", (126, 420, 80, 115), lambda p: min(p) > 170, 4000),
+                ("RUN lamp", (640, 760, 210, 232), lambda p: p[1] > 120 and p[0] < 120, 60),
+                ("name glyphs", (126, 470, 78, 118), lambda p: min(p) > 170, 4000),
             ]:
                 got = count(*box, pred)
                 check(got >= least, f"banner: {label} looks empty ({got} px, want >= {least})")
                 notes.append(f"banner {label}: {got} px")
 
         if svg.stem == "unibus":
-            band = [px[x, yy][:3] for yy in range(96, 190, 2) for x in range(200, 700, 3)]
+            band = [px[x, yy][:3] for yy in range(110, 220, 2) for x in range(200, 700, 3)]
             check(sum(1 for c in band if sum(c) > 260) > 40, "rail first row looks empty")
 
     # ---- report ----

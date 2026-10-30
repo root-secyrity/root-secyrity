@@ -14,7 +14,7 @@
     "display": "WINDOW-STASH",
     "lang": "QML",
     "kind": "BAR PLUGIN",
-    "desc": "Ryoku bar plugin: list open windows on the bar, hide them into their own workspace, restore them, or close them.",
+    "desc": "Bar plugin: list open windows, hide them into their own workspace, restore or close.",
     "url": "https://github.com/root-secyrity/window-stash"
   },
   {
@@ -23,16 +23,7 @@
     "display": "LOCKSCREEN-DESIGN",
     "lang": "QML",
     "kind": "LOCK SKINS",
-    "desc": "qylock lock skins for Ryoku - store packages.",
+    "desc": "Lock-screen skins: PDP-11 panel, terminal, and the packaging around them.",
     "url": "https://github.com/root-secyrity/lockscreen-design"
-  },
-  {
-    "slot": "013",
-    "name": "ryostore",
-    "display": "RYOSTORE",
-    "lang": "QML",
-    "kind": "FORK",
-    "desc": "Fork of Ryoku-dev/ryostore - community store of tools, plugins, bundles and more.",
-    "url": "https://github.com/root-secyrity/ryostore"
   }
 ]

@@ -139,6 +139,15 @@ LAMP_CSS = (
     f"@keyframes spark2{{0%,88%{{fill:#241A1A}}89%,94%{{fill:{RED_HI}}}95%,100%{{fill:#241A1A}}}}"
     f"@keyframes spark3{{0%,93%{{fill:#241A1A}}94%,98%{{fill:{RED}}}99%,100%{{fill:#241A1A}}}}"
     "@keyframes runblink{0%,49%{opacity:1}50%,100%{opacity:.12}}"
+    # ADDRESS / DATA: six values stacked, each visible for one sixth of the cycle
+    ".cyc{animation-name:cycle;animation-timing-function:steps(1,end);"
+    "animation-iteration-count:infinite}"
+    "@keyframes cycle{0%,15.5%{opacity:1}15.6%,100%{opacity:0}}"
+    # switch register: two knob positions, opposite phases, own pace per switch
+    ".swk{animation-timing-function:steps(1,end);animation-iteration-count:infinite}"
+    ".swa{animation-name:swup}.swb{animation-name:swdn}"
+    "@keyframes swup{0%,44%{opacity:.9}45%,100%{opacity:0}}"
+    "@keyframes swdn{0%,44%{opacity:0}45%,100%{opacity:.9}}"
     "</style>"
 )
 
@@ -165,7 +174,23 @@ def led(x, y, size, color, on=True, cls="", delay=0.0) -> str:
 
 
 # ----------------------------------------------------------------- banner ----
-def banner(mono: dict[str, Face]) -> str:
+# Everything the banner says about you lives here, so the copy can change without
+# touching the drawing code. (Real values only: these are read by visitors.)
+IDENTITY = {
+    "monogram": "RS",
+    "name": "ROOT-SECURTY",
+    "role": "SYSTEMS & NETWORK",
+    "stack": "PFSENSE / PROXMOX / ARCH",
+    "blurb": "A self-hosted network, hardened Linux, and the tools on it.",
+    "chips": [("04", "MODULES"), ("02", "LANGUAGES"), ("2019", "SINCE"), ("LAB", "SELF-HOSTED")],
+    "bezel": ("M7264", "KDJ11-A", "UNIBUS"),
+    "panel": "PDP-11/70 FRONT PANEL",
+    "footer": "SERIAL  RS-2026  \u00b7  22-BIT BACKPLANE",
+}
+
+
+def banner(mono: dict[str, Face], ident: dict | None = None) -> str:
+    ident = ident or IDENTITY
     W, H = 1000, 300
     f_reg, f_sb, f_bd = mono["mono"], mono["mono-sb"], mono["mono-bd"]
     sans = mono["sans"]
@@ -173,7 +198,8 @@ def banner(mono: dict[str, Face]) -> str:
     o: list[str] = []
     o.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
              f'viewBox="0 0 {W} {H}" role="img" '
-             f'aria-label="Root-Securty - lock screens, shells and plugins for the Ryoku desktop">')
+             f'aria-label="Root-Securty - systems and network: a self-hosted network, '
+             f'hardened Linux, and the tools on it.">')
     o.append("<title>Root-Securty / PDP-11 front panel</title>")
     o.append(
         "<defs>"
@@ -203,38 +229,39 @@ def banner(mono: dict[str, Face]) -> str:
     # ---- top bezel strip
     o.append(rect(0, 0, W, 30, "#121010"))
     o.append(line(0, 30, W, 30, SILK))
-    o.append(T(f_bd, "M7264", 10, 32, 19.5, GOLD, ls=2.4))
-    o.append(T(f_reg, "KDJ11-A", 10, 92, 19.5, OUTLINE, ls=2.0))
-    o.append(T(f_reg, "UNIBUS", 10, 160, 19.5, OUTLINE, ls=2.0))
-    o.append(T(f_reg, "PDP-11/70 FRONT PANEL", 9.5, 236, 19.5, RED_DIM, ls=2.4))
-    o.append(T(f_bd, "001 000", 11, W - 32, 19.5, RED, ls=2.0, anchor="end"))
+    bz = ident["bezel"]
+    o.append(T(f_bd, bz[0], 11, 32, 20, GOLD, ls=2.4))
+    o.append(T(f_reg, bz[1], 11, 94, 20, OUTLINE, ls=2.0))
+    o.append(T(f_reg, bz[2], 11, 166, 20, OUTLINE, ls=2.0))
+    o.append(T(f_reg, ident["panel"], 10.5, 244, 20, RED_DIM, ls=2.4))
+    o.append(T(f_bd, "001 000", 12, W - 32, 20, RED, ls=2.0, anchor="end"))
 
     # ---- monogram
     mx, my, ms = 32, 56, 70
     o.append(rect(mx, my, ms, ms, "url(#die)", f'stroke="{RED}" stroke-width="2"'))
     o.append(rect(mx + 5.5, my + 5.5, ms - 11, ms - 11, "none",
                   f'stroke="{RED_DIM}" stroke-width="1"'))
-    o.append(T(f_bd, "RS", 26, mx + ms / 2, my + ms / 2 + 9.5, RED, ls=1.0, anchor="middle"))
+    o.append(T(f_bd, ident["monogram"], 28, mx + ms / 2, my + ms / 2 + 10, RED,
+               ls=1.0, anchor="middle"))
     o.append(rect(mx + ms + 6, my, 1, ms, RED_DIM, 'opacity="0.5"'))
 
     # ---- identity block
     tx = mx + ms + 24
-    o.append(T(f_bd, "ROOT-SECURTY", 40, tx, 112, BONE, ls=4.0))
-    o.append(T(f_sb, "LOCK-SCREEN ENGINEER", 11, tx + 2, 138, RED, ls=3.4))
-    o.append(T(f_reg, "QML / RUST / HYPRLAND", 10, tx + 2, 158, GOLD_DIM, ls=2.6))
-    o.append(T(sans, "Shells, plugins and lock skins for the Ryoku desktop.",
-               13.5, tx + 2, 187, MUTE))
+    o.append(T(f_bd, ident["name"], 46, tx, 114, BONE, ls=4.2))
+    o.append(T(f_sb, ident["role"], 12.5, tx + 2, 143, RED, ls=3.0))
+    o.append(T(f_reg, ident["stack"], 11.5, tx + 2, 166, GOLD_DIM, ls=2.2))
+    o.append(T(sans, ident["blurb"], 15.5, tx + 2, 195, MUTE))
 
     # ---- stat chips
-    chips = [("04", "REPOS"), ("02", "LANGUAGES"), ("01", "FORK"), ("2019", "SINCE")]
+    chips = ident["chips"]
     cx = tx
     for i, (val, label) in enumerate(chips):
-        w = 96
+        w = 104
         y = 206
-        o.append(rect(cx, y, w, 40, "#121010", f'stroke="{SILK}" stroke-width="1"'))
-        o.append(rect(cx, y, 2, 40, GOLD, 'opacity="0.7"'))
-        o.append(T(f_bd, val, 15, cx + 12, y + 19, BONE, ls=1.2))
-        o.append(T(f_reg, label, 8, cx + 12, y + 31, OUTLINE, ls=1.6))
+        o.append(rect(cx, y, w, 44, "#121010", f'stroke="{SILK}" stroke-width="1"'))
+        o.append(rect(cx, y, 2, 44, GOLD, 'opacity="0.7"'))
+        o.append(T(f_bd, val, 17, cx + 12, y + 23, BONE, ls=1.2))
+        o.append(T(f_reg, label, 9.5, cx + 12, y + 37, OUTLINE, ls=1.6))
         cx += w + 8
 
     # ---- front panel (right)
@@ -244,18 +271,36 @@ def banner(mono: dict[str, Face]) -> str:
     o.append(rect(px + 0.5, py + 0.5, pw - 1, 1, "#3D3434"))
     o.append(rect(px - 1, py + 8, 2, ph - 16, RED, 'opacity="0.55"'))
 
-    # ADDRESS / DATA displays
+    # ADDRESS / DATA : live readouts. Six octal words are stacked and cycled by
+    # opacity, so the register appears to be read and rewritten while you watch.
     right = px + pw - 16
-    for label, value, yy in [("ADDRESS", "001000", 84), ("DATA", "042176", 118)]:
-        o.append(T(f_reg, label, 8.5, px + 14, yy - 8, OUTLINE, ls=1.8))
-        dx = right - (len(value) * 23 - 3)
-        for ch in value:
-            o.append(rect(dx, yy - 15, 20, 19, "#0A0808", f'stroke="#2C2222" stroke-width="1"'))
-            o.append(T(f_bd, ch, 12, dx + 10, yy - 1.5, RED_HI, anchor="middle", opacity=0.92))
-            dx += 23
+    words = {
+        "ADDRESS": ["001000", "002744", "004312", "010576", "017402", "177777"],
+        "DATA":    ["042176", "133024", "000777", "052410", "167000", "007654"],
+    }
+    BOX_W, BOX_H, PITCH = 22, 21, 25
+    for label, yy, dur in (("ADDRESS", 86, 2.4), ("DATA", 122, 1.2)):
+        values = words[label]
+        o.append(T(f_reg, label, 9.5, px + 14, yy - 12, OUTLINE, ls=1.8))
+        x0 = right - (len(values[0]) * PITCH - 3)
+        for i in range(len(values[0])):
+            o.append(rect(x0 + i * PITCH, yy - BOX_H + 4, BOX_W, BOX_H,
+                          "#0A0808", 'stroke="#2C2222" stroke-width="1"'))
+        for gi, value in enumerate(values):
+            # opacity="0" is the no-CSS fallback: renderers that skip @keyframes
+            # (resvg, some viewers) then show one clean value instead of six stacked
+            o.append(f'<g class="cyc" opacity="{1 if gi == 0 else 0}" '
+                     f'style="animation-duration:{dur}s;'
+                     f'animation-delay:-{gi * dur / len(values):.3f}s">')
+            dx = x0
+            for ch in value:
+                o.append(T(f_bd, ch, 13.5, dx + BOX_W / 2, yy, RED_HI,
+                           anchor="middle", opacity=0.95))
+                dx += PITCH
+            o.append("</g>")
     # LED register : out-of-phase cadences read like a machine executing
-    o.append(T(f_reg, "LED", 8.5, px + 14, 158, OUTLINE, ls=1.8))
-    lx = right - (12 * 11 - 4)
+    o.append(T(f_reg, "LED", 9.5, px + 14, 157, OUTLINE, ls=1.8))
+    lx = right - (12 * 12 - 4)
     register = [
         (RED_HI, True,  "b1",  -0.00), (RED_HI, True,  "b2",  -0.40),
         (RED_HI, True,  "b3",  -0.90), (RED_HI, False, "sp1", -1.50),
@@ -265,27 +310,31 @@ def banner(mono: dict[str, Face]) -> str:
         (RED_HI, False, "sp1", -3.80), (RED_HI, True,  "b3",  -1.90),
     ]
     for color, on, cls, delay in register:
-        o.append(led(lx, 150, 7, color, on=on, cls=cls, delay=delay))
-        lx += 11
+        o.append(led(lx, 147, 8, color, on=on, cls=cls, delay=delay))
+        lx += 12
     # switch register
-    o.append(T(f_reg, "SR", 8.5, px + 14, 192, OUTLINE, ls=1.8))
-    sx = right - (8 * 16 - 3)
-    sw = [1, 1, 0, 1, 0, 1, 1, 0]
-    for i, up in enumerate(sw):
-        o.append(rect(sx, 178, 13, 18, "url(#glass)", f'stroke="#3A3232" stroke-width="1"'))
-        o.append(rect(sx + 4, 180 if up else 187, 5, 7, GOLD, 'opacity="0.85"'))
-        sx += 16
+    o.append(T(f_reg, "SR", 9.5, px + 14, 187, OUTLINE, ls=1.8))
+    PACE = [3.1, 4.7, 2.3, 5.9, 3.7, 4.1, 6.7, 2.9]
+    sx = right - (8 * 17.5 - 3)
+    for i, pace in enumerate(PACE):
+        o.append(rect(sx, 173, 14, 20, "url(#glass)", 'stroke="#3A3232" stroke-width="1"'))
+        anim = f'animation-duration:{pace}s;animation-delay:-{pace * 0.37:.2f}s'
+        o.append(f'<rect x="{sx + 4:g}" y="175" width="6" height="8" fill="{GOLD}" '
+                 f'opacity="0.9" class="swk swa" style="{anim}"/>')
+        o.append(f'<rect x="{sx + 4:g}" y="183" width="6" height="8" fill="{GOLD}" '
+                 f'opacity="0" class="swk swb" style="{anim}"/>')
+        sx += 17.5
     # status line
-    o.append(line(px + 14, 214, px + pw - 14, 214, SILK))
-    o.append(rect(px + 14, 222, 6, 6, GREEN, 'filter="url(#glow)"'))
-    o.append(T(f_sb, "RUN", 9, px + 26, 229, GREEN, ls=2.0))
-    o.append(T(f_reg, "HALT", 9, px + 66, 229, "#4A4038", ls=2.0))
-    o.append(T(f_reg, "DC OK", 8.5, px + pw - 14, 229, GOLD_DIM, ls=1.6, anchor="end"))
+    o.append(line(px + 14, 206, px + pw - 14, 206, SILK))
+    o.append(rect(px + 14, 216, 7, 7, GREEN, 'filter="url(#glow)"'))
+    o.append(T(f_sb, "RUN", 10, px + 28, 225, GREEN, ls=2.0))
+    o.append(T(f_reg, "HALT", 10, px + 74, 225, "#4A4038", ls=2.0))
+    o.append(T(f_reg, "DC OK", 9, px + pw - 14, 225, GOLD_DIM, ls=1.6, anchor="end"))
 
     # ---- bottom edge connector
     o.append(rect(0, 262, W, 38, BG_DEEP))
     o.append(line(0, 262, W, 262, "#241E1E"))
-    o.append(T(f_reg, "SERIAL  RS-2026  \u00b7  ALL CARDS IN BACKPLANE", 8, 32, 287, "#3A3330", ls=2.2))
+    o.append(T(f_reg, ident["footer"], 8.5, 32, 287, "#3A3330", ls=2.2))
     o.append("</svg>")
     return "".join(o)
 
@@ -335,8 +384,8 @@ def wrap(face: Face, text: str, size: float, width: float, max_lines: int = 2) -
 
 def rail(mono: dict[str, Face], repos: list[dict]) -> str:
     W = 1000
-    HDR, ROW = 44, 64
-    H = HDR + ROW * len(repos) + 34
+    HDR, ROW = 50, 74
+    H = HDR + ROW * len(repos) + 38
     f_reg, f_sb, f_bd, sans = mono["mono"], mono["mono-sb"], mono["mono-bd"], mono["sans"]
 
     o: list[str] = []
@@ -361,10 +410,10 @@ def rail(mono: dict[str, Face], repos: list[dict]) -> str:
     o.append(rect(0, 0, W, HDR, "#0C0B0B"))
     o.append(line(0, HDR, W, HDR, SILK))
     o.append(rect(0, 0, 3, HDR, RED))
-    o.append(T(f_bd, "UNIBUS", 11, 32, 27, GOLD, ls=2.8))
-    o.append(T(f_reg, "REPOSITORY INDEX", 9, 130, 27, OUTLINE, ls=2.2))
-    o.append(T(f_reg, "SLOT \u00b7 MODULE \u00b7 LANGUAGE \u00b7 STATE", 8.5,
-               W - 32, 27, "#4A4038", ls=1.8, anchor="end"))
+    o.append(T(f_bd, "UNIBUS", 12.5, 32, 32, GOLD, ls=2.8))
+    o.append(T(f_reg, "REPOSITORY INDEX", 10.5, 148, 32, OUTLINE, ls=2.2))
+    o.append(T(f_reg, "SLOT \u00b7 MODULE \u00b7 LANGUAGE \u00b7 STATE", 9.5,
+               W - 32, 32, "#4A4038", ls=1.8, anchor="end"))
 
     for i, r in enumerate(repos):
         y = HDR + i * ROW
@@ -373,34 +422,34 @@ def rail(mono: dict[str, Face], repos: list[dict]) -> str:
         o.append(line(32, y, W - 32, y, "#1A1515"))
 
         # slot
-        o.append(T(f_bd, r["slot"], 11, 32, y + 34, RED, ls=1.6))
-        o.append(line(78, y + 12, 78, y + ROW - 12, "#2A2222"))
+        o.append(T(f_bd, r["slot"], 13, 32, y + 40, RED, ls=1.6))
+        o.append(line(84, y + 14, 84, y + ROW - 14, "#2A2222"))
 
         # name + tags
-        o.append(T(f_sb, r["display"], 13.5, 96, y + 30, BONE, ls=1.5))
+        o.append(T(f_sb, r["display"], 15.5, 100, y + 34, BONE, ls=1.5))
         tag = f'{r["lang"]}  /  {r["kind"]}'
-        o.append(T(f_reg, tag, 8.5, 96, y + 47, GOLD_DIM, ls=1.6))
+        o.append(T(f_reg, tag, 10, 100, y + 54, GOLD_DIM, ls=1.6))
 
         # description : two lines when it needs them, never clipped mid-word
-        lines = wrap(sans, r["desc"], 11.5, 470, max_lines=2)
-        base = y + (28 if len(lines) > 1 else 37)
-        for i, ln in enumerate(lines):
-            o.append(T(sans, ln, 11.5, 366, base + i * 16, MUTE))
+        lines = wrap(sans, r["desc"], 13, 470, max_lines=2)
+        base = y + (33 if len(lines) > 1 else 43)
+        for j, ln in enumerate(lines):
+            o.append(T(sans, ln, 13, 380, base + j * 19, MUTE))
 
         # state
-        o.append(rect(898, y + 26, 6, 6, GREEN,
+        o.append(rect(898, y + 29, 7, 7, GREEN,
                       f'filter="url(#glow)" class="l runl" '
                       f'style="animation-delay:-{i * 0.19:.2f}s"'))
-        o.append(T(f_sb, "RUN", 8.5, 910, y + 32.5, GREEN, ls=1.8))
-        o.append(T(f_reg, "PUBLIC", 8.5, W - 32, y + 32.5, "#4A4038", ls=1.6, anchor="end"))
+        o.append(T(f_sb, "RUN", 9.5, 911, y + 37, GREEN, ls=1.8))
+        o.append(T(f_reg, "PUBLIC", 9.5, W - 32, y + 37, "#4A4038", ls=1.6, anchor="end"))
 
     # bus bar
     by = HDR + ROW * len(repos)
-    o.append(rect(0, by, W, 22, BG_DEEP))
+    o.append(rect(0, by, W, 28, BG_DEEP))
     o.append(line(0, by, W, by, "#241E1E"))
-    o.append(T(f_reg, "BACKPLANE  22-BIT  \u00b7  ALL MODULES PRESENT", 8, 32, by + 15,
+    o.append(T(f_reg, "BACKPLANE  22-BIT  \u00b7  ALL MODULES PRESENT", 9, 32, by + 19,
                "#3A3330", ls=2.0))
-    o.append(T(f_reg, "%02d CARDS" % len(repos), 8, W - 32, by + 15, GOLD_DIM,
+    o.append(T(f_reg, "%02d CARDS" % len(repos), 9, W - 32, by + 19, GOLD_DIM,
                ls=1.8, anchor="end"))
     o.append("</svg>")
     return "".join(o)
