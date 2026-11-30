@@ -6,24 +6,7 @@
     "lang": "RUST",
     "kind": "TERMINAL",
     "desc": "Huawei LTE/5G CPE manager in the terminal - live signal, traffic, clients, bands and DNS.",
-    "url": "https://github.com/root-secyrity/routwatch"
-  },
-  {
-    "slot": "011",
-    "name": "window-stash",
-    "display": "WINDOW-STASH",
-    "lang": "QML",
-    "kind": "BAR PLUGIN",
-    "desc": "Bar plugin: list open windows, hide them into their own workspace, restore or close.",
-    "url": "https://github.com/root-secyrity/window-stash"
-  },
-  {
-    "slot": "012",
-    "name": "lockscreen-design",
-    "display": "LOCKSCREEN-DESIGN",
-    "lang": "QML",
-    "kind": "LOCK SKINS",
-    "desc": "Lock-screen skins: PDP-11 panel, terminal, and the packaging around them.",
-    "url": "https://github.com/root-secyrity/lockscreen-design"
+    "url": "https://github.com/root-secyrity/routwatch",
+    "repo_label": "github.com/root-secyrity/routwatch"
   }
 ]

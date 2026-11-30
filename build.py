@@ -38,6 +38,7 @@ BONE      = "#EDE6D6"
 MUTE      = "#B3AC9E"
 OUTLINE   = "#7A736A"
 GREEN     = "#66BB6A"
+CYAN      = "#4FA6C9"   # a data path, never decoration (6.96 on BG, safe for text)
 
 FONTS = {
     "mono":    "/usr/share/fonts/TTF/IosevkaNerdFontMono-Regular.ttf",
@@ -457,33 +458,26 @@ def rail(mono: dict[str, Face], repos: list[dict]) -> str:
 
 # ------------------------------------------------------------------ main ----
 def main() -> int:
+    """Rebuild the PREVIOUS design (front panel + UNIBUS rail) into _build only.
+
+    The published design is schema.py; writing these into assets/ would overwrite
+    sheet 01, so they stay in the raw directory and are kept for reference.
+    """
     mono = {k: Face(v) for k, v in FONTS.items()}
     repos = json.loads((HERE / "repos.json").read_text())
 
     raw_dir = HERE / "_build"
     ASSETS.mkdir(exist_ok=True)
     raw_dir.mkdir(exist_ok=True)
-    jobs = {"banner": banner(mono), "unibus": rail(mono, repos)}
+    jobs = {"legacy-banner": banner(mono), "legacy-unibus": rail(mono, repos)}
     for name, svg in jobs.items():
         (raw_dir / f"{name}.svg").write_text(svg)
-        shutil.copyfile(raw_dir / f"{name}.svg", ASSETS / f"{name}.svg")
-    # ship a slimmed copy when scour is around (paths only, nothing external)
-    scour = shutil.which("scour") or str(Path(sys.executable).with_name("scour"))
-    if Path(scour).exists():
-        for name in jobs:
-            # -q only: any extra flag (e.g. --set-precision) changes coordinates and
-            # the raster stops being pixel-identical to the source. Verified, don't.
-            r = subprocess.run([scour, "-i", str(raw_dir / f"{name}.svg"),
-                                "-o", str(ASSETS / f"{name}.svg"), "-q"],
-                               capture_output=True, text=True)
-            if r.returncode != 0:
-                print(f"WARN scour failed on {name}: {r.stderr.strip()[:200]}", file=sys.stderr)
-                shutil.copyfile(raw_dir / f"{name}.svg", ASSETS / f"{name}.svg")
 
     missing = {k: sorted(f.missing) for k, f in mono.items() if f.missing}
     for name, chars in missing.items():
         print(f"WARN missing glyphs in {name}: {chars}", file=sys.stderr)
-    for p in sorted(ASSETS.glob("*.svg")):
+    for name in jobs:
+        p = raw_dir / f"{name}.svg"
         print(f"{p.relative_to(HERE)}  {p.stat().st_size/1024:.1f} KB")
     return 0
 
