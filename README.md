@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="assets/banner.svg?v=89bcea7df299" width="100%" alt="Root-Securty: systems and network. A self-hosted network, hardened Linux, and the tools on it. A PDP-11 front panel with octal address and data readouts that cycle, a live LED register, a switching register and a RUN lamp.">
+  <img src="assets/banner.svg?v=fad81dbc0a1b" width="100%" alt="Root-Securty: systems and network. A self-hosted network, hardened Linux, and the tools on it. Sheet one of an engineering drawing: a title block with sheet, scale, revision and host OS, and a data bus branching to the three sheets below.">
 </p>
 
 <p align="center">
-  <img src="assets/unibus.svg?v=ed50ea1e874e" width="100%" alt="Module index on a UNIBUS rail: routwatch (Rust, terminal manager for Huawei LTE/5G CPEs), window-stash (QML bar plugin for listing, hiding and restoring windows) and lockscreen-design (lock-screen skins), each with a live RUN lamp.">
+  <img src="assets/module.svg?v=0136452158ae" width="100%" alt="Sheet two: routwatch drawn as a part with pins. A Huawei LTE/5G CPE on the left feeds it over HTTP and XML; three outputs on the right are the terminal dashboard, a redactable JSON snapshot and the event log. Rust, MIT, 952 tests.">
 </p>
 
 <p align="center">
-  <img src="assets/rack.svg?v=752b384c8bc1" width="100%" alt="Rack of five self-hosted units on a private network: pfSense edge firewall, Proxmox VE hypervisor, Docker containers, Grafana metrics and a local Hindsight memory server, each marked ONLINE. No addresses are published.">
+  <img src="assets/network.svg?v=b7a8dea371e4" width="100%" alt="Sheet three: the self-hosted network as a one-line diagram. The ISP feeds a Huawei CPE, the CPE feeds a pfSense edge firewall, and a private LAN bus feeds Proxmox VE, Docker, Grafana and a local memory server, each marked online. No addresses and no hostnames are published.">
 </p>
 
 <p align="center">
-  <img src="assets/boot.svg?v=af2ea950858f" width="100%" alt="Console strip that types out: ROOT-SECURTY, systems and network, self-hosted, Arch, three modules, with a blinking block cursor.">
+  <img src="assets/console.svg?v=67c9cacd7a76" width="100%" alt="Sheet four: the terminal drawn as an instrument with its screen on. A ten tab strip, signal readouts, a traffic sparkline, the active band chips and a command line. Every number is the bundled synthetic fixture, not a real device.">
 </p>
 
 <!--
